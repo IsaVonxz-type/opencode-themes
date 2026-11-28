@@ -1,21 +1,33 @@
 {
-  "name": "@isavonxz-type/opencode-themes",
-  "version": "1.0.1",
+  "name": "opencode-themes",
+  "version": "1.0.2",
   "description": "Nine hand-tuned color themes (light and dark) for OpenCode Desktop.",
-  "keywords": ["opencode", "opencode-plugin", "opencode-theme", "theme", "desktop"],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "opencode-theme",
+    "theme",
+    "desktop"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/IsaVonxz-type/opencode-themes.git"
+    "url": "git+https://github.com/IsaVonxz-type/opencode-themes.git"
   },
   "type": "module",
   "exports": {
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
-  "files": ["dist", "assets/theme-gallery.svg", "README.md", "CHANGELOG.md", "LICENSE"],
+  "files": [
+    "dist",
+    "assets/theme-gallery.svg",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "publishConfig": {
     "access": "public",
-    "registry": "https://npm.pkg.github.com"
+    "registry": "https://registry.npmjs.org/"
   },
   "scripts": {
     "build": "vite build",
@@ -23,10 +35,8 @@
     "prepublishOnly": "npm run validate:themes && npm run generate:gallery && npm run build",
     "validate:themes": "node scripts/validate-themes.mjs"
   },
-  "dependencies": {
-    "@opencode/plugin": "^2.2.6"
-  },
   "devDependencies": {
+    "@opencode/plugin": "^2.4.1",
     "solid-js": "^1.9.0",
     "vite": "^7.0.0",
     "vite-plugin-solid": "^2.11.0"
