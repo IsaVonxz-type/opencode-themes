@@ -2,6 +2,13 @@
 
 Notable changes to `opencode-themes` are recorded here.
 
+## [1.0.3](https://github.com/IsaVonxz-type/opencode-themes/compare/v1.0.2...v1.0.3) (2026-11-29)
+
+
+### Bug Fixes
+
+* use gold for Midnight Earth links ([c090ddc](https://github.com/IsaVonxz-type/opencode-themes/commit/c090ddc5bd80761ab111693356572cf582511bd1))
+
 ## [1.0.2] - 2026-11-09
 
 ### Changed
