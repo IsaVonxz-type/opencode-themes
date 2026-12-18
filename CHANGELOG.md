@@ -2,6 +2,12 @@
 
 Notable changes to `opencode-themes` are recorded here.
 
+## Unreleased
+
+### Changed
+
+- Migrated the Desktop plugin from the retired bundled GUI SDK to the current `plugin.toml` GUI plugin format.
+
 ## [1.0.3](https://github.com/IsaVonxz-type/opencode-themes/compare/v1.0.2...v1.0.3) (2026-11-29)
 
 

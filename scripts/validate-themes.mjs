@@ -3,7 +3,10 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const themeDirectory = fileURLToPath(new URL("../src/themes/", import.meta.url))
-const guiPath = new URL("../src/gui.tsx", import.meta.url)
+const manifestPath = new URL("../plugin.toml", import.meta.url)
+const packagePath = new URL("../package.json", import.meta.url)
+const buildPath = new URL("./build-plugin.mjs", import.meta.url)
+const pluginPath = new URL("../init.js", import.meta.url)
 const files = (await readdir(themeDirectory)).filter((file) => file.endsWith(".json")).sort()
 const errors = []
 const ids = new Set()
@@ -100,21 +103,27 @@ for (const file of files) {
   }
 }
 
-const gui = await readFile(guiPath, "utf8")
-const imports = [...gui.matchAll(/import\s+([\w$]+)\s+from\s+["']\.\/themes\/([^"']+)\.json["']/g)]
-const registered = gui.match(/const themes\s*=\s*\[([\s\S]*?)\]/)?.[1] ?? ""
-const importedFiles = new Set(imports.map((match) => `${match[2]}.json`))
+const manifest = await readFile(manifestPath, "utf8")
+const packageJson = JSON.parse(await readFile(packagePath, "utf8"))
+const build = await readFile(buildPath, "utf8")
+const plugin = await readFile(pluginPath, "utf8").catch(() => "")
+
+for (const field of ["id", "name", "version", "contract"]) {
+  if (!new RegExp(`^${field}\\s*=`, "m").test(manifest)) report("plugin.toml", `missing ${field}`)
+}
+
+if (!new RegExp(`^version\\s*=\\s*"${packageJson.version.replaceAll(".", "\\.")}"$`, "m").test(manifest)) {
+  report("plugin.toml", "version must match package.json; run npm run build")
+}
+
+if (!build.includes('require("@opencode/plugin")') || !build.includes("plugin.defineWindow") || !build.includes("ctx.AddTheme(theme)")) {
+  report("scripts/build-plugin.mjs", "must define a GUI plugin that registers every theme with AddTheme")
+}
 
 for (const file of files) {
-  if (!importedFiles.has(file)) report("src/gui.tsx", `${file} is not imported`)
+  const theme = JSON.parse(await readFile(join(themeDirectory, file), "utf8"))
+  if (!plugin.includes(JSON.stringify(theme))) report("init.js", `${file} is missing from the generated plugin; run npm run build`)
 }
-
-for (const [, variable, themeFile] of imports) {
-  if (!files.includes(`${themeFile}.json`)) report("src/gui.tsx", `${themeFile}.json does not exist`)
-  if (!new RegExp(`\\b${variable}\\b`).test(registered)) report("src/gui.tsx", `${themeFile}.json is imported but not registered`)
-}
-
-if (imports.length !== files.length) report("src/gui.tsx", "theme imports and theme files must match one-to-one")
 
 if (errors.length > 0) {
   console.error(errors.map((error) => `- ${error}`).join("\n"))

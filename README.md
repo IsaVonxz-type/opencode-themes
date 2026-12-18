@@ -22,10 +22,9 @@
 
 ## Requirements
 
-- OpenCode Desktop 2.2.6 or later (GUI plugin support required)
-- An OpenCode version that supports GUI plugins
+- OpenCode Desktop with the current GUI plugin API
 
-The plugin build is verified against `@opencode/plugin` 2.4.1. Theme loading and appearance should also be smoke-tested in OpenCode Desktop after upgrading the app.
+The GUI plugin uses the `plugin.toml` manifest and CommonJS entry point required by current OpenCode Desktop releases.
 
 This is a GUI-only plugin. It does not add commands or features to OpenCode's terminal interface. OpenCode's GUI plugin API is experimental and may change between releases.
 
@@ -51,9 +50,9 @@ To use a local checkout before or instead of an npm release, build it and add it
 
 ```sh
 npm install
+npm run build
 npm run validate:themes
 npm run generate:gallery
-npm run build
 ```
 
 ```jsonc
@@ -66,7 +65,7 @@ On Windows, use the absolute path to the folder, for example `C:/Users/you/src/o
 
 ## Choose a theme
 
-In OpenCode Desktop, open **Settings > Appearance > Theme** and select one of the themes. If the plugin is not listed, check that it is enabled under **Settings > Extensions > Plugins**, then restart or reload the app.
+In OpenCode Desktop, open **Settings > Appearance > Theme** and select one of the themes. If the plugin is not listed, check that it is enabled under **Settings > Extensions > Plugins**, then reload the plugin.
 
 The themes respect OpenCode's light and dark appearance variants. Select a theme once; OpenCode uses the matching variant for the current appearance.
 
@@ -82,27 +81,24 @@ To remove it, run `opencode plugin remove opencode-themes` or remove it from the
 
 ## Development
 
-This repository uses npm (`package-lock.json` is committed).
+This repository uses npm (`package-lock.json` is committed). The build embeds theme JSON into the GUI plugin entry point; OpenCode Desktop loads that entry directly without a bundle step.
 
 ```sh
 npm install
+npm run validate:themes
 npm run build
 ```
 
-The build writes `dist/gui-experimental.cjs`, which is the GUI entry point declared in `package.json`. To rebuild automatically while developing:
+The build writes `init.js`, loaded through the root `plugin.toml` manifest.
 
-```sh
-npx vite build --watch
-```
-
-When using a local checkout, OpenCode reloads the GUI plugin after each build. The GUI plugin server itself does not need to restart.
+After rebuilding a local checkout, reload the plugin from **Settings > Extensions > Plugins**.
 
 ## Add a theme
 
 1. Add a theme JSON file under `src/themes/` using the [OpenCode desktop theme schema](https://opencode.ai/desktop-theme.json).
 2. Give it a unique `id`, a display `name`, and `light` and `dark` variants.
-3. Import it and add it to the `themes` list in `src/gui.tsx`.
-4. Run `npm run validate:themes`, `npm run generate:gallery`, and `npm run build`.
+3. Run `npm run build` to include it in the GUI plugin.
+4. Run `npm run validate:themes` and `npm run generate:gallery`.
 5. Check the generated gallery and test the theme in OpenCode Desktop.
 
 The plugin registers each theme with OpenCode's GUI API. Themes appear in **Settings > Appearance > Theme**.
