@@ -2,6 +2,13 @@
 
 Notable changes to `opencode-themes` are recorded here.
 
+## [1.0.4](https://github.com/IsaVonxz-type/opencode-themes/compare/v1.0.3...v1.0.4) (2026-12-18)
+
+
+### Bug Fixes
+
+* migrate desktop theme plugin API ([e691c5b](https://github.com/IsaVonxz-type/opencode-themes/commit/e691c5bb101cbf28f7791f3201cff17a2559803f))
+
 ## Unreleased
 
 ### Changed
