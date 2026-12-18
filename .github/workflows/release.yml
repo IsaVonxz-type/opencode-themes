@@ -3,6 +3,12 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Published package version to retry"
+        required: true
+        type: string
 
 concurrency:
   group: release
@@ -39,8 +45,18 @@ jobs:
           if git log -1 --pretty=%s | grep -q '^chore(release): '; then
             echo "yes=true" >> "$GITHUB_OUTPUT"
           fi
+      - name: Verify requested npm version
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+        run: |
+          PACKAGE_VERSION=$(node -p "require('./package.json').version")
+          if [ "$REQUESTED_VERSION" != "$PACKAGE_VERSION" ]; then
+            echo "Requested $REQUESTED_VERSION but checkout contains $PACKAGE_VERSION"
+            exit 1
+          fi
       - name: Publish to npm
-        if: steps.released.outputs.yes == 'true'
+        if: steps.released.outputs.yes == 'true' || github.event_name == 'workflow_dispatch'
         run: npm publish --access public
       - name: Publish to GitHub Packages
         if: steps.released.outputs.yes == 'true'

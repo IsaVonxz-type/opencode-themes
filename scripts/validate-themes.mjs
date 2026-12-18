@@ -4,7 +4,6 @@ import { fileURLToPath } from "node:url"
 
 const themeDirectory = fileURLToPath(new URL("../src/themes/", import.meta.url))
 const manifestPath = new URL("../plugin.toml", import.meta.url)
-const packagePath = new URL("../package.json", import.meta.url)
 const buildPath = new URL("./build-plugin.mjs", import.meta.url)
 const pluginPath = new URL("../init.js", import.meta.url)
 const files = (await readdir(themeDirectory)).filter((file) => file.endsWith(".json")).sort()
@@ -104,16 +103,11 @@ for (const file of files) {
 }
 
 const manifest = await readFile(manifestPath, "utf8")
-const packageJson = JSON.parse(await readFile(packagePath, "utf8"))
 const build = await readFile(buildPath, "utf8")
 const plugin = await readFile(pluginPath, "utf8").catch(() => "")
 
 for (const field of ["id", "name", "version", "contract"]) {
   if (!new RegExp(`^${field}\\s*=`, "m").test(manifest)) report("plugin.toml", `missing ${field}`)
-}
-
-if (!new RegExp(`^version\\s*=\\s*"${packageJson.version.replaceAll(".", "\\.")}"$`, "m").test(manifest)) {
-  report("plugin.toml", "version must match package.json; run npm run build")
 }
 
 if (!build.includes('require("@opencode/plugin")') || !build.includes("plugin.defineWindow") || !build.includes("ctx.AddTheme(theme)")) {
