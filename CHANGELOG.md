@@ -2,6 +2,13 @@
 
 Notable changes to `opencode-themes` are recorded here.
 
+# [1.1.0](https://github.com/IsaVonxz-type/opencode-themes/compare/v1.0.4...v1.1.0) (2026-12-19)
+
+
+### Features
+
+* expand desktop themes and add accessible palette previews ([9548e0f](https://github.com/IsaVonxz-type/opencode-themes/commit/9548e0f809fb459a8e38eb24a07ec53e74a9e075))
+
 ## [1.0.4](https://github.com/IsaVonxz-type/opencode-themes/compare/v1.0.3...v1.0.4) (2026-12-18)
 
 
