@@ -1,22 +1,35 @@
 # opencode-themes
 
-`opencode-themes` adds nine color themes to OpenCode Desktop. Every theme includes light and dark variants.
+`opencode-themes` adds 22 color themes to OpenCode Desktop. Preview both variants in Settings under IsaVonxz Themes, then select a theme in Appearance.
 
 ## Included themes
 
 - Aurum Tide
+- Autumn
 - Blood Frost
+- Deep Ocean (black background in dark mode)
 - Emberwave
+- Espresso
+- Graphite (blue and orange diffs)
+- Harbor Blue
+- Iris Dusk
+- Matcha
 - Midnight Earth
+- Moonlight
+- Nord Glacier (blue and orange diffs)
+- Obsidian (black background in dark mode)
 - Pine Frost
+- Rosewood
 - Rustic Winter
+- Saffron Paper
+- Sakura
 - Slate Mist
 - Thirteen Grove
 - Velvet Tide
 
 ## Preview
 
-![Gallery showing light and dark palette previews for all nine themes](assets/theme-gallery.svg)
+![Light and dark previews of all included themes](assets/theme-gallery.svg)
 
 *These palette-driven previews are generated from the theme files; they are not screenshots of the OpenCode interface.*
 
@@ -85,8 +98,8 @@ This repository uses npm (`package-lock.json` is committed). The build embeds th
 
 ```sh
 npm install
-npm run validate:themes
 npm run build
+npm run validate:themes
 ```
 
 The build writes `init.js`, loaded through the root `plugin.toml` manifest.
@@ -103,7 +116,7 @@ After rebuilding a local checkout, reload the plugin from **Settings > Extension
 
 The plugin registers each theme with OpenCode's GUI API. Themes appear in **Settings > Appearance > Theme**.
 
-The validator checks theme IDs, names, color values, registration, and contrast against each variant's neutral background. It requires at least 7:1 for primary ink, 4.5:1 for syntax and Markdown text, and 3:1 for horizontal rules. These checks help catch regressions; always review the rendered theme in OpenCode Desktop too.
+The validator checks theme IDs, registration, gallery previews, and contrast. It requires 7:1 for main text and 4.5:1 for syntax and Markdown across the canvas, panels, code and diff rows. Horizontal rules need 3:1 against the canvas. Selection and word highlights use a 4.5:1 target with the overlay opacities from [Desktop's palette implementation](https://github.com/anomalyco/opencode/blob/v2.6.3/packages/desktop/crates/opencode-ui/src/palette.rs). Check the rendered theme in Desktop as the host's blending and selection settings can vary.
 
 ## Versions and releases
 

@@ -9,12 +9,15 @@ const files = (await readdir(themeDirectory)).filter((file) => file.endsWith(".j
 const themes = await Promise.all(files.map(async (file) => JSON.parse(await readFile(join(themeDirectory, file), "utf8"))))
 const packageJson = JSON.parse(await readFile(packagePath, "utf8"))
 const manifest = await readFile(manifestPath, "utf8")
+const gallery = await readFile(new URL("../src/gallery.js", import.meta.url), "utf8")
 const source = [
   'const plugin = require("@opencode/plugin")',
   `const themes = ${JSON.stringify(themes)}`,
+  gallery,
   "",
   "module.exports = plugin.defineWindow((ctx) => {",
   "  for (const theme of themes) ctx.AddTheme(theme)",
+  "  addGallery(ctx, themes)",
   "})",
   "",
 ].join("\n")

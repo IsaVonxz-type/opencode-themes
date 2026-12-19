@@ -7,12 +7,25 @@ const outputDirectory = fileURLToPath(new URL("../assets/", import.meta.url))
 const files = (await readdir(themeDirectory)).filter((file) => file.endsWith(".json")).sort()
 const themes = await Promise.all(files.map(async (file) => JSON.parse(await readFile(join(themeDirectory, file), "utf8"))))
 const moods = {
+  autumn: "Terracotta · amber",
+  "deep-ocean": "OLED · cyan",
+  espresso: "Coffee · caramel",
+  graphite: "Charcoal · blue and orange diffs",
+  matcha: "Tea · olive",
+  moonlight: "Midnight blue · lavender",
+  "nord-glacier": "Polar blue · blue and orange diffs",
+  obsidian: "OLED · soft blue",
+  rosewood: "Mahogany · rose",
+  sakura: "Cherry blossom · lilac",
   "aurum-tide": "Sea glass · copper",
   "blood-frost": "Garnet · glacier",
   emberwave: "Slate · ember",
+  "harbor-blue": "Ocean · turquoise",
+  "iris-dusk": "Violet · rose",
   "midnight-earth": "Charcoal · terracotta",
   "pine-frost": "Evergreen · frost",
   "rustic-winter": "Bark · parchment",
+  "saffron-paper": "Saffron · cream",
   "slate-mist": "Stone · sage",
   "thirteen-grove": "Forest · antique gold",
   "velvet-tide": "Aubergine · teal",
@@ -53,7 +66,6 @@ function preview(theme, mode, x, y, panelWidth) {
   const screenHeight = 182
   const keyword = overrides["syntax-keyword"] ?? palette.primary
   const string = overrides["syntax-string"] ?? palette.success
-  const property = overrides["syntax-property"] ?? palette.info
   const comment = overrides["syntax-comment"] ?? palette.ink
   const swatches = ["primary", "accent", "success", "warning", "error", "info"]
   const swatchWidth = (panelWidth - 34) / swatches.length
@@ -61,25 +73,24 @@ function preview(theme, mode, x, y, panelWidth) {
     `<g aria-label="${mode} variant">`,
     `<rect x="${x}" y="${y}" width="${panelWidth}" height="${panelHeight}" rx="14" fill="${palette.neutral}" stroke="#384554" stroke-opacity="0.65"/>`,
     label(x + 12, y + 25, mode.toUpperCase(), { size: 11, fill: palette.ink, weight: 700, letterSpacing: 1.4 }),
-    `<rect x="${screenX}" y="${screenY}" width="${screenWidth}" height="${screenHeight}" rx="9" fill="${palette.neutral}" stroke="${palette.ink}" stroke-opacity="0.22"/>`,
+    `<rect x="${screenX}" y="${screenY}" width="${screenWidth}" height="${screenHeight}" rx="9" fill="${overrides["background-stronger"]}" stroke="${palette.ink}" stroke-opacity="0.22"/>`,
     `<circle cx="${screenX + 13}" cy="${screenY + 14}" r="3" fill="${palette.error}"/>`,
     `<circle cx="${screenX + 24}" cy="${screenY + 14}" r="3" fill="${palette.warning}"/>`,
     `<circle cx="${screenX + 35}" cy="${screenY + 14}" r="3" fill="${palette.success}"/>`,
     label(screenX + 12, screenY + 45, "const theme =", { size: 12, fill: keyword, family: "ui-monospace,Consolas,monospace" }),
     label(screenX + 12, screenY + 66, `"${theme.name}"`, { size: 12, fill: string, family: "ui-monospace,Consolas,monospace" }),
-    label(screenX + 12, screenY + 91, "palette.primary", { size: 12, fill: property, family: "ui-monospace,Consolas,monospace" }),
+    label(screenX + 12, screenY + 91, "apply(theme)", { size: 12, fill: overrides["syntax-primitive"], family: "ui-monospace,Consolas,monospace" }),
     `<rect x="${screenX + 12}" y="${screenY + 105}" width="${screenWidth - 24}" height="1" fill="${overrides["markdown-horizontal-rule"] ?? palette.ink}"/>`,
-    label(screenX + 12, screenY + 128, "// clear comments", { size: 11, fill: comment, family: "ui-monospace,Consolas,monospace" }),
-    label(screenX + 12, screenY + 157, "Aa  0123  {}  =>", { size: 15, fill: palette.ink, weight: 600, family: "ui-monospace,Consolas,monospace" }),
+    label(screenX + 12, screenY + 124, "// theme.json", { size: 12, fill: comment, family: "ui-monospace,Consolas,monospace" }),
+    label(screenX + 12, screenY + 145, "- scale: 1", { size: 12, fill: palette.diffDelete, family: "ui-monospace,Consolas,monospace" }),
+    label(screenX + 12, screenY + 166, "+ scale: 2", { size: 12, fill: palette.diffAdd, family: "ui-monospace,Consolas,monospace" }),
     label(x + 12, y + 248, "PALETTE", { size: 9, fill: palette.ink, weight: 700, letterSpacing: 1.2 }),
   ]
 
   swatches.forEach((key, index) => {
     const sx = x + 12 + index * (swatchWidth + 2)
     const color = palette[key]
-    parts.push(`<rect x="${sx}" y="${y + 260}" width="${swatchWidth}" height="18" rx="4" fill="${color}"/>`)
-    parts.push(label(sx + swatchWidth / 2, y + 294, key, { size: 8, fill: palette.ink, family: "ui-monospace,Consolas,monospace" }))
-    parts[parts.length - 1] = parts[parts.length - 1].replace(`<text x="${sx + swatchWidth / 2}"`, `<text text-anchor="middle" x="${sx + swatchWidth / 2}"`)
+    parts.push(`<rect x="${sx}" y="${y + 260}" width="${swatchWidth}" height="28" rx="4" fill="${color}"><title>${key}: ${color}</title></rect>`)
   })
 
   parts.push("</g>")
@@ -111,10 +122,10 @@ const body = themes.map((theme, index) => {
 const svg = [
   `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title description">`,
   "<title id=\"title\">OpenCode Themes gallery</title>",
-  "<desc id=\"description\">Nine palette-driven theme previews, each showing light and dark variants.</desc>",
+  `<desc id="description">${themes.length} theme previews, each showing light and dark variants.</desc>`,
   `<rect width="${width}" height="${height}" fill="#0b1016"/>`,
   label(margin, 62, "OpenCode Themes", { size: 36, weight: 700 }),
-  label(margin, 94, "Nine color systems · light and dark variants · previews generated from theme tokens", { size: 15, fill: "#a9b5c3" }),
+  label(margin, 94, `${themes.length} themes · light and dark variants · previews generated from theme tokens`, { size: 15, fill: "#a9b5c3" }),
   label(width - margin, 62, "OPENCODE · DESKTOP", { size: 11, fill: "#8392a2", weight: 700, letterSpacing: 1.5 }).replace(`<text x="${width - margin}"`, `<text text-anchor="end" x="${width - margin}"`),
   body,
   "</svg>",
